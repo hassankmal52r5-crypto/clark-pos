@@ -17,10 +17,15 @@ body{background:radial-gradient(ellipse at 50% 35%,#34363c 0,#1b1d22 70%) fixed}
 /* home */
 .home{display:flex;flex-direction:column;align-items:center}
 .hint{color:#aab;font-size:14px;margin:4px 0 6px;text-align:center}
-#fig{width:min(78vw,300px);height:auto;display:block;margin:6px auto}
-#fig .r{fill:#c9a583;stroke:#6e5640;stroke-width:1.4;cursor:pointer;transition:fill .15s}
-#fig .r:hover,#fig .r.on{fill:#f2c744}
-#fig .lbl{fill:#1b1d22;font:600 9px system-ui;pointer-events:none;text-anchor:middle}
+#fig{width:min(76vw,290px);height:auto;display:block;margin:2px auto 0;overflow:visible}
+#fig .b{fill:url(#bg);stroke:#0c1a24;stroke-width:1.1;stroke-linejoin:round;transition:fill .15s}
+#fig .sh{fill:url(#bgv);stroke:none;pointer-events:none}
+#fig .halo{fill:#6fc4ee;stroke:none}
+#fig .rg{cursor:pointer}
+#fig .rg:hover .b,#fig .rg.on .b{fill:url(#yg)}
+#fig .ln{fill:none;stroke:#0c2434;stroke-opacity:.55;stroke-width:.9;stroke-linecap:round;pointer-events:none}
+.rname{height:22px;color:#f2c744;font-size:15px;font-weight:600;margin:2px 0 4px;text-align:center}
+.bt{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#a24bb3;color:#fff;font-size:11px;font-weight:600;vertical-align:middle;text-transform:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .chip{background:#2a2c32;border:1px solid #444850;color:#eee;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
 .chip.on{background:#f2c744;color:#1b1d22;border-color:#f2c744}
@@ -59,7 +64,7 @@ section.blk ol,section.blk ul{margin:0;padding-left:22px}
 <body>
 <div id="bar"><button id="back" aria-label="Back">&#8249;</button><h1 id="title">Clark Pos</h1></div>
 <div id="app"></div>
-<script src="data.js"></script>
+<script src="data.js"></script><script src="fig.js"></script>
 <script>
 (function(){
 var D=window.CLD,BY={};D.forEach(function(p){BY[p.id]=p});
@@ -75,32 +80,15 @@ function pop(){if(stack.length>1){stack.pop();stack[stack.length-1]();back.style
 back.onclick=pop;
 function setT(t){title.textContent=t;window.scrollTo(0,0)}
 /* body figure */
-var SH={head:["M100 6c-17 0-26 14-26 30 0 17 9 32 26 32s26-15 26-32C126 20 117 6 100 6z"],
-neck:["M88 66h24v18H88z"],
-shoulder:["M70 82c-14 0-26 6-30 18l18 6c3-6 9-8 16-8z"],
-chest:["M72 84h56l-4 68H76z"],
-abdomen:["M76 152h48l2 48H74z"],
-pelvis:["M74 200h52l8 30c-6 16-20 26-34 30c-14-4-28-14-34-30z"],
-arm:["M40 100l18 6-8 80-12 70c-1 5-3 8-8 8s-10-3-9-9l12-68z"],
-leg:["M68 232l30 20-4 96-2 78H66l2-78 4-100z"]};
-var LBL={head:[100,40],neck:[100,78],chest:[100,120],abdomen:[100,180],pelvis:[100,236],arm:[40,190],leg:[80,330],shoulder:[56,96]};
 function figure(onpick){
- var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 200 440");s.id="fig";
- var order=["leg","arm","shoulder","pelvis","abdomen","chest","neck","head"];
- order.forEach(function(k){
-  [0,1].forEach(function(m){
-   if(m&&["head","neck","chest","abdomen","pelvis"].indexOf(k)>-1)return;
-   var g=document.createElementNS(NS,"g");g.setAttribute("class","r");g.dataset.r=k;if(m)g.setAttribute("transform","translate(200 0) scale(-1 1)");
-   SH[k].forEach(function(d){var p=document.createElementNS(NS,"path");p.setAttribute("d",d);g.appendChild(p)});
-   g.onclick=function(){onpick(k)};g.setAttribute("role","button");g.setAttribute("aria-label",RN[k]);s.appendChild(g)});
- });
- ["head","neck","chest","abdomen","pelvis","leg"].forEach(function(k){var t=document.createElementNS(NS,"text");t.setAttribute("class","lbl");t.setAttribute("x",LBL[k][0]);t.setAttribute("y",LBL[k][1]);t.textContent={head:"Head",neck:"Neck",chest:"Chest",abdomen:"Abdomen",pelvis:"Pelvis",leg:"Leg"}[k];s.appendChild(t)});
+ var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 200 460");s.id="fig";s.innerHTML=window.CLFIG.svg;
+ s.querySelectorAll(".rg").forEach(function(g){var k=g.dataset.r;g.setAttribute("aria-label",RN[k]);g.onclick=function(){onpick(k)}});
  return s}
 function home(){
  setT("Choose what to study");app.innerHTML="";
  var h=el("div","home");h.appendChild(el("p","hint","Tap a body region"));
- var f=figure(function(k){var g=document.querySelectorAll('#fig .r[data-r="'+k+'"]');g.forEach(function(x){x.classList.add("on")});setTimeout(function(){go(function(){list(k)})},180)});
- h.appendChild(f);
+ var rn=el("div","rname","&nbsp;");var f=figure(function(k){var g=document.querySelectorAll('#fig .rg[data-r="'+k+'"]');g.forEach(function(x){x.classList.add("on")});rn.textContent=RN[k];setTimeout(function(){go(function(){list(k)})},220)});
+ h.appendChild(f);h.appendChild(rn);
  var c=el("div","chips");REG.forEach(function(r){var b=el("button","chip",r[1]);b.onclick=function(){go(function(){list(r[0])})};c.appendChild(b)});
  var all=el("button","chip","All positions ("+D.length+")");all.onclick=function(){go(function(){list(null)})};c.appendChild(all);
  h.appendChild(c);app.appendChild(h)}
@@ -112,24 +100,24 @@ function list(reg){
  function draw(){var s=q.value.trim().toLowerCase();box.innerHTML="";var rows=D.filter(function(p){return(!reg||p.r===reg)&&(!s||(p.n+" "+p.g).toLowerCase().indexOf(s)>-1)});
   if(!rows.length)box.appendChild(el("p","muted","Nothing matches."));
   var gs=[];rows.forEach(function(p){var g=gs.filter(function(x){return x.n===p.g})[0];if(!g){g={n:p.g,l:[]};gs.push(g)}g.l.push(p)});
-  gs.forEach(function(g){box.appendChild(el("h2","gh",esc(g.n)));var w=el("div");g.l.forEach(function(p){var b=el("button","row");b.appendChild(thumb(p.id));b.appendChild(el("span","nm",esc(p.n)));b.appendChild(el("span","chev","&#8250;"));b.onclick=function(){go(function(){detail(p.id)})};w.appendChild(b)});box.appendChild(w)})}
+  gs.forEach(function(g){box.appendChild(el("h2","gh",esc(g.n)));var w=el("div");g.l.forEach(function(p){var b=el("button","row");b.appendChild(thumb(p.id));b.appendChild(el("span","nm",esc(p.n)+(p.b?'<span class="bt">Bontrager</span>':"")));b.appendChild(el("span","chev","&#8250;"));b.onclick=function(){go(function(){detail(p.id)})};w.appendChild(b)});box.appendChild(w)})}
  q.oninput=draw;draw();
  if(!window.CLPH)load("ph.js",function(){draw()})}
 /* detail */
 var ptype=+(localStorage.getItem("clarkpos.pt")||1);
 function zoom(src,cap){var z=el("div","zoom");var i=el("img");i.src=src;z.appendChild(i);z.appendChild(el("div","",esc(cap)+" Tap to close."));z.onclick=function(){z.remove()};document.body.appendChild(z)}
 function detail(id){
- var p=BY[id];setT(p.n);app.innerHTML="";
+ var p=BY[id];setT(p.n);app.innerHTML="";if(p.b)app.appendChild(el("div","","<span class=\"bt\" style=\"margin:0 0 8px\">Bontrager</span>"));
  var SRC="Clark's Positioning in Radiography, 13th ed. (private study copy)";
  var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
  var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
- function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+SRC+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
- function fillB(){var m=window.CLRD;if(!m)return false;if(m[id]){var d=m[id];r.innerHTML='<img alt="Resulting image"><span class="i">i</span>';r.firstChild.src=d[0];r.onclick=function(){zoom(d[0],"Resulting image. From "+SRC+", p."+d[1]+".")}}else{r.innerHTML='<div class="none">No radiograph for this position in Clark</div>';r.style.cursor="default"}return true}
+ function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":SRC)+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
+ function fillB(){var m=window.CLRD;if(!m)return false;if(m[id]){var d=m[id];r.innerHTML='<img alt="Resulting image"><span class="i">i</span>';r.firstChild.src=d[0];r.onclick=function(){zoom(d[0],"Resulting image. From "+(p.b?"Bontrager's Textbook of Radiographic Positioning (private study copy)":SRC)+(d[1]?", p."+d[1]:"")+".")}}else{r.innerHTML='<div class="none">No radiograph for this position</div>';r.style.cursor="default"}return true}
  if(!fillA())load("ph.js",fillA);
  if(!fillB()){r.innerHTML='<div class="none">Loading</div>';load("rad.js",fillB)}
  function blk(c,h,b){var s=el("section","blk "+c);s.appendChild(el("h3","",h));s.appendChild(typeof b==="string"?el("div","",b):b);app.appendChild(s)}
- blk("c-blue","Centering point",'<p class="big">'+esc(p.cp||p.cr)+'</p><p class="muted s">'+esc(p.cr)+'</p>');
- blk("c-red","Source to image distance",'<p class="big">'+esc(p.sid)+'</p><p class="muted s">From Clark.</p>');
+ blk("c-blue","Centering point",'<p class="big">'+esc(p.cp||p.cr)+'</p>'+(p.cp&&p.cp!==p.cr?'<p class="muted s">'+esc(p.cr)+'</p>':""));
+ blk("c-red","Source to image distance",'<p class="big">'+esc(p.sid)+'</p>'+(p.b?"":'<p class="muted s">From Clark.</p>'));
  blk("c-purple","Image receptor size",'<p class="big">'+esc(p.ir)+'</p>');
  var wf=T[p.f];var w=el("div");
  var seg=el("div","seg"),vals=el("div","vals");w.appendChild(seg);w.appendChild(vals);
@@ -139,7 +127,7 @@ function detail(id){
  var ol=el("ol");p.pos.forEach(function(x){ol.appendChild(el("li","",esc(x)))});blk("c-gold","Patient position",ol);
  if(p.br)blk("c-gray","Breathing",'<p>'+esc(p.br)+'</p>');
  var ul=el("ul");p.qa.forEach(function(x){ul.appendChild(el("li","",esc(x)))});blk("c-gray","Image quality",ul);
- app.appendChild(el("p","muted s","Clark's Positioning in Radiography, 13th ed.: book p."+p.pg+" (private study copy)."));
+ app.appendChild(el("p","muted s",p.b?"Added from Bontrager's Textbook of Radiographic Positioning (private study copy).":"Clark's Positioning in Radiography, 13th ed.: book p."+p.pg+" (private study copy)."));
 }
 var loaded={};function load(src,cb){var L=loaded[src];if(L===true){cb();return}if(L){L.push(cb);return}loaded[src]=[cb];var s=el("script");s.src=src;s.onload=function(){var q=loaded[src];loaded[src]=true;q.forEach(function(f){f()})};document.head.appendChild(s)}
 go(home);
