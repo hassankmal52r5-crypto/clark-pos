@@ -17,13 +17,10 @@ body{background:radial-gradient(ellipse at 50% 35%,#34363c 0,#1b1d22 70%) fixed}
 /* home */
 .home{display:flex;flex-direction:column;align-items:center}
 .hint{color:#aab;font-size:14px;margin:4px 0 6px;text-align:center}
-#fig{width:min(76vw,290px);height:auto;display:block;margin:2px auto 0;overflow:visible}
-#fig .b{fill:url(#bg);stroke:#0c1a24;stroke-width:1.1;stroke-linejoin:round;transition:fill .15s}
-#fig .sh{fill:url(#bgv);stroke:none;pointer-events:none}
-#fig .halo{fill:#6fc4ee;stroke:none}
-#fig .rg{cursor:pointer}
-#fig .rg:hover .b,#fig .rg.on .b{fill:url(#yg)}
-#fig .ln{fill:none;stroke:#0c2434;stroke-opacity:.55;stroke-width:.9;stroke-linecap:round;pointer-events:none}
+#fig{width:min(70vw,270px);height:auto;display:block;margin:2px auto 0;overflow:visible}
+#fig .rg{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fig .rg polygon,#fig .rg ellipse{fill:rgba(255,255,255,0);stroke:rgba(255,255,255,.0);stroke-width:2;transition:fill .12s}
+#fig .rg:hover polygon,#fig .rg:hover ellipse,#fig .rg.on polygon,#fig .rg.on ellipse{fill:rgba(255,200,40,.55);stroke:#ffd23c}
 .rname{height:22px;color:#f2c744;font-size:15px;font-weight:600;margin:2px 0 4px;text-align:center}
 .bt{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#a24bb3;color:#fff;font-size:11px;font-weight:600;vertical-align:middle;text-transform:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
@@ -81,7 +78,7 @@ back.onclick=pop;
 function setT(t){title.textContent=t;window.scrollTo(0,0)}
 /* body figure */
 function figure(onpick){
- var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 200 460");s.id="fig";s.innerHTML=window.CLFIG.svg;
+ var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",window.CLFIG.vb);s.id="fig";s.innerHTML=window.CLFIG.svg;
  s.querySelectorAll(".rg").forEach(function(g){var k=g.dataset.r;g.setAttribute("aria-label",RN[k]);g.onclick=function(){onpick(k)}});
  return s}
 function home(){
@@ -91,7 +88,7 @@ function home(){
  h.appendChild(f);h.appendChild(rn);
  var c=el("div","chips");REG.forEach(function(r){var b=el("button","chip",r[1]);b.onclick=function(){go(function(){list(r[0])})};c.appendChild(b)});
  var all=el("button","chip","All positions ("+D.length+")");all.onclick=function(){go(function(){list(null)})};c.appendChild(all);
- h.appendChild(c);app.appendChild(h)}
+ h.appendChild(c);h.appendChild(el("p","muted s","Body image: \"Muscles anterior\" by Mikael H\u00e4ggstr\u00f6m, public domain (Wikimedia Commons). Labels removed."));app.appendChild(h)}
 /* list */
 function thumb(id){var i=el("img","th");i.alt="";if(window.CLPH&&CLPH[id])i.src=CLPH[id];return i}
 function list(reg){
