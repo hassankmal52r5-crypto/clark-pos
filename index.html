@@ -88,7 +88,7 @@ function home(){
  h.appendChild(f);h.appendChild(rn);
  var c=el("div","chips");REG.forEach(function(r){var b=el("button","chip",r[1]);b.onclick=function(){go(function(){list(r[0])})};c.appendChild(b)});
  var all=el("button","chip","All positions ("+D.length+")");all.onclick=function(){go(function(){list(null)})};c.appendChild(all);
- h.appendChild(c);h.appendChild(el("p","muted s","Body image: \"Muscles anterior\" by Mikael H\u00e4ggstr\u00f6m, public domain (Wikimedia Commons). Labels removed."));app.appendChild(h)}
+ h.appendChild(c);app.appendChild(h)}
 /* list */
 function thumb(id){var i=el("img","th");i.alt="";if(window.CLPH&&CLPH[id])i.src=CLPH[id];return i}
 function list(reg){
