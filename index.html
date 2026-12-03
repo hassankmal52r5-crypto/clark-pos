@@ -1,5 +1,37 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><script>(function(){
+var API="https://poslab-gate.jinoposlab.workers.dev",KD="poslabx.dev",KG="poslabx.gate";
+function dev(){var d=localStorage.getItem(KD);if(!d){var a=new Uint8Array(16);crypto.getRandomValues(a);d=Array.prototype.map.call(a,function(x){return x.toString(16).padStart(2,"0")}).join("");localStorage.setItem(KD,d)}return d}
+function post(p,b,h){return fetch(API+p,{method:"POST",headers:Object.assign({"content-type":"application/json"},h||{}),body:JSON.stringify(b)}).then(function(r){return r.json()})}
+var MSG={bad:"Wrong code | الكود غلط",full:"This code is finished (all its devices are used). Ask for a new one. | الكود ده خلص، اطلب كود جديد",revoked:"This code was cancelled. Ask for a new one. | الكود اتلغى، اطلب كود جديد",net:"No internet. The first time needs internet. | محتاج نت أول مرة"};
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
+var CSS="position:fixed;inset:0;z-index:2147483647;background:#0b0d24;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#fff;overflow:auto";
+var IN="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #4a4d8f;background:#171a3a;color:#fff;font-size:16px;text-align:center;outline:0";
+var BT="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#6d63ff,#a770ff);color:#fff;font-size:16px;font-weight:700";
+function show(note){var o=document.getElementById("plg");if(o)o.remove();var d=el('<div id="plg" style="'+CSS+'"><form style="width:100%;max-width:340px;text-align:center"><div id="plk" style="font-size:42px">&#128274;</div><h1 style="font-size:22px;margin:10px 0 4px">Clark Pos</h1><p style="color:#a9aad6;margin:0 0 18px;font-size:14px">Enter your access code<br>اكتب كود الدخول</p><input id="plp" autocapitalize="characters" autocomplete="off" aria-label="Code" style="'+IN+'"><button type="submit" style="'+BT+'">Open</button><p id="plm" style="color:#ff8a9b;min-height:20px;margin:12px 0 0;font-size:14px"></p></form></div>');
+(document.body||document.documentElement).appendChild(d);
+var f=d.querySelector("form"),i=d.querySelector("#plp"),m=d.querySelector("#plm"),n=0;m.textContent=note||"";
+d.querySelector("#plk").onclick=function(){if(++n>=5){n=0;admin(d)}};
+f.onsubmit=function(e){e.preventDefault();var v=i.value.trim();if(!v)return;m.textContent="...";
+post("/claim",{code:v,dev:dev()}).then(function(r){if(r.status==="ok"){localStorage.setItem(KG,v.toUpperCase().replace(/[\s-]/g,""));d.remove()}else{m.textContent=MSG[r.status]||MSG.bad;i.value=""}}).catch(function(){m.textContent=MSG.net})}}
+function admin(g){var k=prompt("Owner code");if(!k)return;var h={"x-admin":k};
+fetch(API+"/admin/list",{headers:h}).then(function(r){return r.json()}).then(function(r){if(r.status!=="ok"){alert("Denied");return}panel(r.codes,h,g)}).catch(function(){alert(MSG.net)})}
+function panel(list,h,g){var p=document.getElementById("plad");if(p)p.remove();
+var tot=list.reduce(function(a,c){return a+c.used},0),act=list.filter(function(c){return !c.revoked&&c.used<c.max}).length;var rows=list.map(function(c){var st=c.revoked?"cancelled":(c.used>=c.max?"FINISHED":"open");return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2c2f66;font-size:14px"><span><b style="font-family:monospace;letter-spacing:1px">'+c.code+'</b><br><span style="color:#a9aad6">'+(c.label||"")+' · '+c.used+'/'+c.max+' · '+st+'</span></span>'+(c.revoked?'':'<button data-r="'+c.code+'" style="background:#3b1f3a;color:#ff8a9b;border:0;border-radius:10px;padding:8px 10px">Cancel</button>')+'</div>'}).join("")||'<p style="color:#a9aad6">No codes yet</p>';
+var d=el('<div id="plad" style="'+CSS+';z-index:2147483647;align-items:flex-start"><div style="width:100%;max-width:380px"><h2 style="margin:0 0 4px">Codes (owner)</h2><p style="margin:0 0 10px;color:#a9aad6;font-size:14px">Devices opened: <b style="color:#fff">'+tot+'</b> · Codes: '+list.length+' · Active codes: '+act+'</p><input id="pll" placeholder="Who is it for? (optional)" style="'+IN+'"><button id="pln" style="'+BT+'">+ New code</button><div id="plr" style="margin-top:14px">'+rows+'</div><button id="plc" style="'+BT+';background:#2c2f66">Close</button></div></div>');
+document.body.appendChild(d);
+function reload(){fetch(API+"/admin/list",{headers:h}).then(function(r){return r.json()}).then(function(r){panel(r.codes,h,g)})}
+d.querySelector("#plc").onclick=function(){d.remove()};
+d.querySelector("#pln").onclick=function(){var q=prompt("How many devices can use this code? (1-20) | كام جهاز يفتحوا بالكود؟","2");if(q===null)return;var mx=parseInt(q);if(!(mx>=1&&mx<=20)){alert("Enter a number from 1 to 20");return}post("/admin/new",{label:d.querySelector("#pll").value,max:mx},h).then(function(r){if(r.code){prompt("New code (send it to the person):",r.code)}reload()})};
+d.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){if(confirm("Cancel "+b.dataset.r+"?"))post("/admin/revoke",{code:b.dataset.r},h).then(reload)}})}
+var tt=[];document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest(".aby");if(!t)return;var n=Date.now();tt=tt.filter(function(x){return n-x<4000});tt.push(n);if(tt.length>=5){tt=[];admin(null)}},true);
+var st=document.createElement("style");st.textContent=".aby{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}";(document.head||document.documentElement).appendChild(st);
+window.__plLock=function(){try{localStorage.removeItem(KG)}catch(_){}show()};
+var ok=false,code=null;try{code=localStorage.getItem(KG);ok=!!code}catch(_){}
+if(!ok){if(document.body)show();else document.addEventListener("DOMContentLoaded",function(){show()});show()}
+else{ // already opened here: works offline; re-check quietly when online
+post("/claim",{code:code,dev:dev()}).then(function(r){if(r.status&&r.status!=="ok"){try{localStorage.removeItem(KG)}catch(_){}show(MSG[r.status]||"")}}).catch(function(){})}
+})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1d22">
 <title>Clark Pos</title>
