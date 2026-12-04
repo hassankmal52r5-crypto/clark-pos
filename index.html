@@ -89,7 +89,7 @@ section.blk ol,section.blk ul{margin:0;padding-left:22px}
 .zoom{position:fixed;inset:0;z-index:20;background:rgba(5,7,12,.97);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}.zw{position:relative;display:inline-block;line-height:0;max-width:100%;margin-top:34px}.zoom .zw img{max-width:100%;max-height:52vh;display:block}.zx{position:fixed;top:8px;right:10px;z-index:3;background:#2c2f66;color:#fff;border:0;border-radius:16px;padding:6px 14px;font-size:14px}.za{position:absolute;width:0;height:0;pointer-events:none}.za svg{position:absolute;left:-46px;top:-11px;width:46px;height:22px;filter:drop-shadow(0 0 2px #000)}.za.on{animation:zb .7s linear 6 forwards;opacity:0}@keyframes zb{0%{opacity:1}50%{opacity:1}51%{opacity:0}100%{opacity:0}}.zex{width:100%;max-width:560px;direction:rtl;text-align:right;line-height:1.7;font-size:15px;color:#e8eaf3;background:#161a2e;border-radius:12px;padding:10px 14px;margin-top:12px}.zex b{color:#ffd166}.zex p{margin:6px 0}.zbtn{background:#c0392b;color:#fff;border:0;border-radius:14px;padding:5px 12px;font-size:13px;margin-top:10px;direction:rtl}
 .zoom img{max-width:100%;max-height:82%;object-fit:contain;border-radius:8px}
 .zoom div{color:#cfd3dd;font-size:13px;margin-top:12px;text-align:center}
-.bt.lec{background:#2f9e6b;color:#fff}.fw{position:relative;width:100%;max-width:420px;perspective:900px}#fig{animation:spin 9s linear infinite}#fig.stop{animation:none}@keyframes spin{to{transform:rotateY(360deg)}}.ov{position:absolute;inset:0;pointer-events:none}.alab{position:absolute;color:#ffd23c;font-weight:700;font-size:11px;word-break:break-word;line-height:1.15;text-align:center;background:rgba(10,12,20,.8);border:1px solid #ff3b30;border-radius:6px;padding:3px 2px;box-sizing:border-box;animation:pop .2s}@keyframes pop{from{opacity:0}}.dive{min-height:84px;display:flex;flex-direction:column;align-items:center}.dbtn{background:#f2c744;color:#111;border:0;border-radius:22px;padding:11px 34px;font-size:17px;font-weight:700;margin-top:4px}.alink{background:none;border:0;color:#9aa;font-size:13px;text-decoration:underline;margin:8px 0 18px}@media(prefers-reduced-motion:reduce){#fig{animation:none}}</style></head>
+.bt.lec{background:#2f9e6b;color:#fff}.fw{position:relative;width:100%;max-width:420px;perspective:900px}#fig{animation:spin 9s linear infinite}#fig.stop{animation:none}@keyframes spin{to{transform:rotateY(360deg)}}.ov{position:absolute;inset:0;pointer-events:none}.alab{position:absolute;color:#ffd23c;font-weight:700;font-size:11px;word-break:break-word;line-height:1.15;text-align:center;background:rgba(10,12,20,.8);border:1px solid #ff3b30;border-radius:6px;padding:3px 2px;box-sizing:border-box;animation:pop .2s}@keyframes pop{from{opacity:0}}.dive{min-height:84px;display:flex;flex-direction:column;align-items:center}.dbtn{background:#f2c744;color:#111;border:0;border-radius:22px;padding:11px 34px;font-size:17px;font-weight:700;margin-top:4px}.alink{background:none;border:0;color:#9aa;font-size:13px;text-decoration:underline;margin:8px 0 18px}@media(prefers-reduced-motion:reduce){#fig{animation:none}}.fw3{position:relative;margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}.c3d{touch-action:pan-y;display:block}.lab3{pointer-events:auto;text-align:center}.lt{color:#fff;font-weight:700;font-size:15px;line-height:1.25;padding-bottom:3px;border-bottom:2px solid;text-shadow:0 1px 3px #000}.dbtn3{margin-top:7px;border:0;border-radius:14px;color:#fff;font-weight:700;font-size:13px;padding:5px 18px;text-shadow:0 1px 2px rgba(0,0,0,.45)}.rot3{position:absolute;left:4px;bottom:14%;background:none;border:0;color:#fff;font-size:30px;padding:8px;opacity:.9;text-shadow:0 1px 4px #000}</style></head>
 <body>
 <div id="bar"><button id="back" aria-label="Back">&#8249;</button><h1 id="title">Clark Pos</h1></div>
 <div id="app"></div>
@@ -113,7 +113,43 @@ function figure(onpick){
  var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",window.CLFIG.vb);s.id="fig";s.innerHTML=window.CLFIG.svg;
  s.querySelectorAll(".rg").forEach(function(g){var k=g.dataset.r;g.setAttribute("aria-label",RN[k]);g.onclick=function(e){onpick(k,e)}});
  return s}
+var RC={head:"#a78bfa",neck:"#fb923c",shoulder:"#f472b6",chest:"#2dd4bf",abdomen:"#84cc16",pelvis:"#60a5fa",arm:"#facc15",leg:"#f87171"};
+var RI=["head","neck","shoulder","chest","abdomen","pelvis","arm","leg"];
+function hexrgb(h){return[parseInt(h.substr(1,2),16)/255,parseInt(h.substr(3,2),16)/255,parseInt(h.substr(5,2),16)/255]}
 function home(){
+ var ok=false,w=document.createElement("canvas"),gl=null;try{gl=w.getContext("webgl")||w.getContext("experimental-webgl")}catch(e){}
+ if(!gl){home2d();return}
+ setT("Choose what to study");app.innerHTML="";
+ var h=el("div","home");var fw=el("div","fw3");var ov=el("div","ov");h.appendChild(fw);
+ var all=el("button","alink","All positions ("+D.length+")");all.onclick=function(){go(function(){list(null)})};h.appendChild(all);app.appendChild(h);
+ var nxb={style:{}},st=null,sel=null,line=null,dot=null,lab=null;
+ function fail(){if(stack[stack.length-1]===home||true){home2d()}}
+ function clear(){sel=null;nxb.style.display="";if(st){st.clear();st.select(-1)}ov.innerHTML="";line=dot=lab=null}
+ function build(){
+  var aw=Math.min(app.clientWidth||window.innerWidth,460),ah=Math.max(300,window.innerHeight-200),H=Math.min(ah,aw/0.74),Wd=Math.min(aw,H*0.74);
+  fw.style.width=aw+"px";fw.style.height=H+"px";
+  st=CL3D.create(fw,{onpick:function(r){if(r==null){clear();st&&st.spin(true);return}var k=RI[r];
+    ov.innerHTML="";sel=k;nxb.style.display="none";st.select(r,hexrgb(RC[k]));st.spin(false);
+    var c=RC[k],ns="http://www.w3.org/2000/svg";
+    var sv=document.createElementNS(ns,"svg");sv.setAttribute("width",aw);sv.setAttribute("height",H);sv.style.cssText="position:absolute;left:0;top:0;overflow:visible";
+    line=document.createElementNS(ns,"polyline");line.setAttribute("fill","none");line.setAttribute("stroke",c);line.setAttribute("stroke-width","1.6");
+    dot=document.createElementNS(ns,"circle");dot.setAttribute("r","3.5");dot.setAttribute("fill",c);sv.appendChild(line);sv.appendChild(dot);ov.appendChild(sv);
+    lab=el("div","lab3");lab.innerHTML='<div class="lt" style="border-color:'+c+'">'+esc(RN[k])+'</div>';
+    var b=el("button","dbtn3","Dive in it");b.style.background=c;b.onclick=function(e){e.stopPropagation();go(function(){list(k)})};lab.appendChild(b);ov.appendChild(lab);place()}});
+  if(!st){fail();return}
+  st.size(Wd,H);var cv=st.canvas;cv.style.position="absolute";cv.style.left=((aw-Wd)/2)+"px";cv.style.top="0";fw.insertBefore(cv,fw.firstChild);
+  fw.appendChild(ov);
+  var nx=el("button","rot3","&#10095;");nx.setAttribute("aria-label","Rotate");nx.onclick=function(){st.turnBy(Math.PI/2)};fw.appendChild(nx);nxb=nx;
+  st.onframe=function(){if(sel)place()};
+  fw.addEventListener("click",function(e){})}
+ function place(){
+  var a=st.anchor();if(!a||!lab)return;var cv=st.canvas,ox=parseFloat(cv.style.left)||0,px=a.x+ox,py=a.y,aw=fw.clientWidth;
+  var right=px>aw/2,lw=Math.min(170,aw*.42),lx=right?aw-lw-4:4,ty=Math.max(4,Math.min(fw.clientHeight-70,py-34));
+  lab.style.cssText="position:absolute;width:"+lw+"px;left:"+lx+"px;top:"+ty+"px;opacity:"+(a.front?1:.35);
+  var ex=right?lx:lx+lw,ey=ty+26;
+  line.setAttribute("points",ex+","+ey+" "+(right?ex-14:ex+14)+","+ey+" "+px+","+py);dot.setAttribute("cx",px);dot.setAttribute("cy",py);line.style.opacity=dot.style.opacity=a.front?1:.35}
+ load("mesh.js",function(){load("fig3d.js",build,fail)},fail)}
+function home2d(){
  setT("Choose what to study");app.innerHTML="";
  var h=el("div","home");h.appendChild(el("p","hint","Tap a body region"));
  var fw=el("div","fw"),sel=null;
@@ -188,7 +224,7 @@ function detail(id){
  if(!p.b){load("ind.js",fillI);load("fg.js",fillI)}
  app.appendChild(el("p","muted s",p.b?"Added from Bontrager's Textbook of Radiographic Positioning (private study copy).":"Clark's Positioning in Radiography, 13th ed.: book p."+p.pg+" (private study copy)."));
 }
-var loaded={};function load(src,cb){var L=loaded[src];if(L===true){cb();return}if(L){L.push(cb);return}loaded[src]=[cb];var s=el("script");s.src=src;s.onload=function(){var q=loaded[src];loaded[src]=true;q.forEach(function(f){f()})};document.head.appendChild(s)}
+var loaded={};function load(src,cb,fail){var L=loaded[src];if(L===true){cb();return}if(L){L.push(cb);return}loaded[src]=[cb];var s=el("script");s.src=src;s.onload=function(){var q=loaded[src];loaded[src]=true;q.forEach(function(f){f()})};s.onerror=function(){delete loaded[src];s.remove();fail&&fail()};document.head.appendChild(s)}
 go(home);
 setTimeout(function(){load("ph.js",function(){});setTimeout(function(){load("rad.js",function(){})},1500)},1200);
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
