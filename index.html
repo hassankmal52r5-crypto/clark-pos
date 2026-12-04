@@ -89,14 +89,14 @@ section.blk ol,section.blk ul{margin:0;padding-left:22px}
 .zoom{position:fixed;inset:0;z-index:20;background:rgba(5,7,12,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
 .zoom img{max-width:100%;max-height:82%;object-fit:contain;border-radius:8px}
 .zoom div{color:#cfd3dd;font-size:13px;margin-top:12px;text-align:center}
-</style></head>
+.bt.lec{background:#2f9e6b;color:#fff}</style></head>
 <body>
 <div id="bar"><button id="back" aria-label="Back">&#8249;</button><h1 id="title">Clark Pos</h1></div>
 <div id="app"></div>
 <script src="data.js"></script><script src="fig.js"></script>
 <script>
 (function(){
-var D=window.CLD,BY={};D.forEach(function(p){BY[p.id]=p});
+var LEC={};["hand-pa", "hand-obl", "hand-lateral", "hand-dorsi-palmar-both-hands", "hand-antero-posterior-oblique-bot", "fingers-pa", "fingers-lat", "thumb-ap", "thumb-lat", "wrist-sc-postero-anterior-ulnar-devia", "wrist-sc-anterior-oblique-ulnar-devia", "wrist-sc-posterior-oblique", "wrist-sc-lateral", "wrist-ct-axial-method-1", "wrist-ct-axial-method-2", "wrist-pa", "wrist-lat", "wrist-obl", "forearm-ap", "forearm-lat", "elbow-ap", "elbow-lat", "elbow-obl-lat", "chest-pa", "chest-ap-supine", "chest-lat", "chest-apices", "apical-lordotic", "chest-h-postero-anterior", "chest-h-left-lateral", "chest-h-right-anterior-oblique", "skull-lat", "skull-lateral-supine-with-horizont", "skull-caldwell", "towne", "skull-submento-vertical", "skull-submento-vertical2", "waters", "skull-sin-lateral", "skull-sin-occipito-frontal-15-caudal", "skull-sin-occipito-mental", "c-open", "c-ap", "c-lat", "c-lateral-supine", "c-lateral-flexion-and-extensio", "c-right-and-left-posterior-obl", "c-right-and-left-posterior-obl2", "c-ct-lateral-swimmers", "t-ap", "t-lat", "l-ap", "l-lat", "l-right-or-left-posterior-obli", "l-ls-lateral", "l-ls-antero-posterior", "pelvis-sac-antero-posterior-postero-ant", "pelvis-sac-lateral", "pelvis-cx-antero-posterior", "pelvis-cx-lateral", "foot-dp", "foot-dorsi-plantar-oblique", "foot-lat", "foot-lateral-erect", "foot-dorsi-plantar-erect", "foot-toe-dorsi-plantar", "foot-toe-lateral", "foot-calc-lateral", "foot-calc-axial", "ankle-ap", "ankle-lat", "ankle-antero-posterior", "ankle-antero-posterior2", "ankle-lateral", "knee-ptf-lateral-oblique", "knee-ptf-antero-posterior-oblique", "knee-ap", "knee-lat"].forEach(function(i){LEC[i]=1});var D=window.CLD,BY={};D.forEach(function(p){BY[p.id]=p});
 var REG=[["head","Head"],["neck","Neck and spine"],["chest","Chest"],["abdomen","Abdomen"],["pelvis","Pelvis"],["shoulder","Shoulder girdle"],["arm","Upper limb"],["leg","Lower limb"]];
 var RN={};REG.forEach(function(r){RN[r[0]]=r[1]});
 var T={a:{note:"Head, neck, chest, abdomen, spine and pelvis",rows:[["Pediatric","50","3.5","120"],["Adult thin","68-70","16-22","180"],["Adult obese","70","22","180"]]},
@@ -129,14 +129,14 @@ function list(reg){
  function draw(){var s=q.value.trim().toLowerCase();box.innerHTML="";var rows=D.filter(function(p){return(!reg||p.r===reg)&&(!s||(p.n+" "+p.g).toLowerCase().indexOf(s)>-1)});
   if(!rows.length)box.appendChild(el("p","muted","Nothing matches."));
   var gs=[];rows.forEach(function(p){var g=gs.filter(function(x){return x.n===p.g})[0];if(!g){g={n:p.g,l:[]};gs.push(g)}g.l.push(p)});
-  gs.forEach(function(g){box.appendChild(el("h2","gh",esc(g.n)));var w=el("div");g.l.forEach(function(p){var b=el("button","row");b.appendChild(thumb(p.id));b.appendChild(el("span","nm",esc(p.n)+(p.b?'<span class="bt">Bontrager</span>':"")));b.appendChild(el("span","chev","&#8250;"));b.onclick=function(){go(function(){detail(p.id)})};w.appendChild(b)});box.appendChild(w)})}
+  gs.forEach(function(g){box.appendChild(el("h2","gh",esc(g.n)));var w=el("div");g.l.forEach(function(p){var b=el("button","row");b.appendChild(thumb(p.id));b.appendChild(el("span","nm",esc(p.n)+(p.b?'<span class="bt">Bontrager</span>':"")+(LEC[p.id]?'<span class="bt lec">lec</span>':"")));b.appendChild(el("span","chev","&#8250;"));b.onclick=function(){go(function(){detail(p.id)})};w.appendChild(b)});box.appendChild(w)})}
  q.oninput=draw;draw();
  if(!window.CLPH)load("ph.js",function(){draw()})}
 /* detail */
 var ptype=+(localStorage.getItem("clarkpos.pt")||1);
 function zoom(src,cap){var z=el("div","zoom");var i=el("img");i.src=src;z.appendChild(i);z.appendChild(el("div","",esc(cap)+" Tap to close."));z.onclick=function(){z.remove()};document.body.appendChild(z)}
 function detail(id){
- var p=BY[id];setT(p.n);app.innerHTML="";if(p.b)app.appendChild(el("div","","<span class=\"bt\" style=\"margin:0 0 8px\">Bontrager</span>"));
+ var p=BY[id];setT(p.n);app.innerHTML="";if(p.b)app.appendChild(el("div","","<span class=\"bt\" style=\"margin:0 0 8px\">Bontrager</span>"));if(LEC[id])app.appendChild(el("div","","<span class=\"bt lec\" style=\"margin:0 0 8px\">lec</span>"));
  var SRC="Clark's Positioning in Radiography, 13th ed. (private study copy)";
  var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
  var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
