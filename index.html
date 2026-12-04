@@ -156,6 +156,12 @@ function detail(id){
  var ol=el("ol");p.pos.forEach(function(x){ol.appendChild(el("li","",esc(x)))});blk("c-gold","Patient position",ol);
  if(p.br)blk("c-gray","Breathing",'<p>'+esc(p.br)+'</p>');
  var ul=el("ul");p.qa.forEach(function(x){ul.appendChild(el("li","",esc(x)))});blk("c-gray","Image quality",ul);
+ var anc=el("div");app.appendChild(anc);
+ function sec(c,h,b){var s=el("section","blk "+c);s.appendChild(el("h3","",h));s.appendChild(b);anc.appendChild(s)}
+ function fillI(){var I=window.CLIND;if(!I||p.b)return;var t=I.t[p.g],r=I.r[id];anc.innerHTML="";
+  if(t){var u=el("ul");t.r.forEach(function(x){u.appendChild(el("li","",esc(x)))});sec("c-red","Indications ("+esc(p.g)+")",u);anc.lastChild.appendChild(el("p","muted s","Clark's table of recommended projections, book p."+t.p+". This lists the area, not only this projection."))}
+  if(r){var d=el("div");r.forEach(function(n){d.appendChild(el("p","muted s","Clark p."+n.p+(n.a?" ("+esc(n.a)+")":"")));var u=el("ul");n.b.forEach(function(x){u.appendChild(el("li","",esc(x)))});d.appendChild(u)});sec("c-red","Pathology notes",d);anc.lastChild.appendChild(el("p","muted s","From Clark’s “Radiological considerations” on the book page shown."))}}
+ if(!p.b)load("ind.js",fillI);
  app.appendChild(el("p","muted s",p.b?"Added from Bontrager's Textbook of Radiographic Positioning (private study copy).":"Clark's Positioning in Radiography, 13th ed.: book p."+p.pg+" (private study copy)."));
 }
 var loaded={};function load(src,cb){var L=loaded[src];if(L===true){cb();return}if(L){L.push(cb);return}loaded[src]=[cb];var s=el("script");s.src=src;s.onload=function(){var q=loaded[src];loaded[src]=true;q.forEach(function(f){f()})};document.head.appendChild(s)}

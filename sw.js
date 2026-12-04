@@ -1,5 +1,5 @@
-const V="clarkpos-v8";
-const ASSETS=["./","./index.html","./data.js","./fig.js","./body.webp","./ph.js","./rad.js","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
+const V="clarkpos-v9";
+const ASSETS=["./","./index.html","./data.js","./fig.js","./body.webp","./ph.js","./rad.js","./ind.js","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n.startsWith("clarkpos-")).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;
