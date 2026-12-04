@@ -104,9 +104,9 @@ x:{note:"Limbs, shoulder girdle and hip",rows:[["Pediatric","40","3","100"],["Ad
 var $=function(s){return document.querySelector(s)},app=$("#app"),title=$("#title"),back=$("#back");
 var stack=[];function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function go(fn,t){stack.push(fn);fn();back.style.display=stack.length>1?"block":"none"}
+var ign=0;function go(fn,t){stack.push(fn);fn();back.style.display=stack.length>1?"block":"none";if(stack.length>1)history.pushState({d:stack.length},"")}
 function pop(){if(stack.length>1){stack.pop();stack[stack.length-1]();back.style.display=stack.length>1?"block":"none"}}
-back.onclick=pop;
+back.onclick=function(){if(stack.length>1)history.back()};window.addEventListener("popstate",function(){if(ign){ign=0;return}var z=document.querySelector(".zoom");if(z){z.remove();return}pop()});
 function setT(t){title.textContent=t;window.scrollTo(0,0)}
 /* body figure */
 function figure(onpick){
@@ -134,7 +134,7 @@ function list(reg){
  if(!window.CLPH)load("ph.js",function(){draw()})}
 /* detail */
 var ptype=+(localStorage.getItem("clarkpos.pt")||1);
-function zoom(src,cap){var z=el("div","zoom");var i=el("img");i.src=src;z.appendChild(i);z.appendChild(el("div","",esc(cap)+" Tap to close."));z.onclick=function(){z.remove()};document.body.appendChild(z)}
+function zoom(src,cap){history.pushState({z:1},"");var z=el("div","zoom");var i=el("img");i.src=src;z.appendChild(i);z.appendChild(el("div","",esc(cap)+" Tap to close."));z.onclick=function(){z.remove();ign=1;history.back()};document.body.appendChild(z)}
 function detail(id){
  var p=BY[id];setT(p.n);app.innerHTML="";if(p.b)app.appendChild(el("div","","<span class=\"bt\" style=\"margin:0 0 8px\">Bontrager</span>"));if(LEC[id])app.appendChild(el("div","","<span class=\"bt lec\" style=\"margin:0 0 8px\">lec</span>"));
  var SRC="Clark's Positioning in Radiography, 13th ed. (private study copy)";
@@ -161,7 +161,7 @@ function detail(id){
  function fillI(){var I=window.CLIND;if(!I||p.b)return;var t=I.t[p.g],r=I.r[id];anc.innerHTML="";
   if(t){var u=el("ul");t.r.forEach(function(x){u.appendChild(el("li","",esc(x)))});sec("c-red","Indications ("+esc(p.g)+")",u);anc.lastChild.appendChild(el("p","muted s","Clark's table of recommended projections, book p."+t.p+". This lists the area, not only this projection."))}
   if(r){var d=el("div");r.forEach(function(n){d.appendChild(el("p","muted s","Clark p."+n.p+(n.a?" ("+esc(n.a)+")":"")));var u=el("ul");n.b.forEach(function(x){u.appendChild(el("li","",esc(x)))});d.appendChild(u)});sec("c-red","Pathology notes",d);anc.lastChild.appendChild(el("p","muted s","From Clark’s “Radiological considerations” on the book page shown."));
-   var F=window.CLFG;if(F){var gr=el("div"),has=0,tot=0;gr.style.cssText="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px";r.forEach(function(n){tot+=(F[n.p]||[]).length});r.forEach(function(n){(F[n.p]||[]).forEach(function(f){has++;var w=el("div");w.style.cssText="flex:0 0 "+(tot>1?"78%":"100%")+";scroll-snap-align:start";var t=el("div","tile");t.innerHTML='<img alt="Pathology radiograph"><span class="i">i</span>';t.firstChild.src=f[0];t.onclick=function(){zoom(f[0],f[1]+" From "+SRC+", p."+n.p+".")};w.appendChild(t);w.appendChild(el("p","muted s",esc(f[1])+" (Clark p."+n.p+")"));gr.appendChild(w)})});if(has){var pb=el("div");pb.appendChild(gr);pb.appendChild(el("p","muted s",(has>1?has+" images, swipe sideways. ":"")+"Tap an image to enlarge."));sec("c-red","Pathology images",pb)}}}}
+   }var F=window.CLFG;if(F){var PG=[p.pg];(r||[]).forEach(function(n){if(PG.indexOf(n.p)<0)PG.push(n.p)});var gr=el("div"),has=0,tot=0;gr.style.cssText="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px";PG.forEach(function(q){tot+=(F[q]||[]).length});PG.forEach(function(q){(F[q]||[]).forEach(function(f){has++;var w=el("div");w.style.cssText="flex:0 0 "+(tot>1?"78%":"100%")+";scroll-snap-align:start";var t=el("div","tile");t.innerHTML='<img alt="Pathology radiograph"><span class="i">i</span>';t.firstChild.src=f[0];t.onclick=function(){zoom(f[0],f[1]+" From "+SRC+", p."+f[2]+".")};w.appendChild(t);w.appendChild(el("p","muted s",esc(f[1])+" (Clark p."+f[2]+")"));gr.appendChild(w)})});if(has){var pb=el("div");pb.appendChild(gr);pb.appendChild(el("p","muted s",(has>1?has+" images, swipe sideways. ":"")+"Tap an image to enlarge."));sec("c-red","Pathology images",pb)}}}
  if(!p.b){load("ind.js",fillI);load("fg.js",fillI)}
  app.appendChild(el("p","muted s",p.b?"Added from Bontrager's Textbook of Radiographic Positioning (private study copy).":"Clark's Positioning in Radiography, 13th ed.: book p."+p.pg+" (private study copy)."));
 }
