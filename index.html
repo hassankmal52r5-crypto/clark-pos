@@ -186,32 +186,6 @@ function list(reg){
   gs.forEach(function(g){box.appendChild(el("h2","gh",esc(g.n)));var w=el("div");g.l.forEach(function(p){var b=el("button","row");b.appendChild(thumb(p.id));b.appendChild(el("span","nm",esc(p.n)+(p.b?'<span class="bt">Bontrager</span>':"")+(LEC[p.id]?'<span class="bt lec">lec</span>':"")));b.appendChild(el("span","chev","&#8250;"));b.onclick=function(){go(function(){detail(p.id)})};w.appendChild(b)});box.appendChild(w)})}
  q.oninput=draw;draw();
  if(!window.CLPH)load("ph.js",function(){draw()})}
-/* AI (Gemini): position illustration + Arabic translation */
-var GAPI="https://generativelanguage.googleapis.com/v1beta/";
-function gk(){try{return localStorage.getItem("clarkpos.gk")||localStorage.getItem("sheetat_gk")||localStorage.getItem("my3go.gk")||""}catch(e){return""}}
-function setGk(k){try{localStorage.setItem("clarkpos.gk",k)}catch(e){}}
-var _idb=null,_mem={};
-function idb(){return new Promise(function(res,rej){if(_idb){res(_idb);return}try{var q=indexedDB.open("clarkpos-ai",1);q.onupgradeneeded=function(){q.result.createObjectStore("kv")};q.onsuccess=function(){_idb=q.result;res(_idb)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
-function idbGet(k){return idb().then(function(d){return new Promise(function(res){var r=d.transaction("kv").objectStore("kv").get(k);r.onsuccess=function(){res(r.result)};r.onerror=function(){res(_mem[k])}})}).catch(function(){return Promise.resolve(_mem[k])})}
-function idbSet(k,v){_mem[k]=v;return idb().then(function(d){return new Promise(function(res){var t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=res;t.onabort=res})}).catch(function(){})}
-function gPost(model,body){return fetch(GAPI+"models/"+model+":generateContent?key="+encodeURIComponent(gk()),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok){var m=(j&&j.error&&j.error.message)||("HTTP "+r.status);throw new Error(m)}return j})})}
-function gText(prompt){return gPost("gemini-2.5-flash",{contents:[{parts:[{text:prompt}]}]}).then(function(j){var ps=((j.candidates||[])[0]||{}).content;return ((ps&&ps.parts)||[]).map(function(p){return p.text||""}).join("")})}
-function aiKeyBox(body,again){
- body.innerHTML="";
- var b=el("div","kbox","عشان الترجمة بالعربي تشتغل، حط مفتاح جيميناي بتاعك (بيتخزن على جهازك بس):");
- var inp=el("input");inp.type="password";inp.placeholder="AIza...";inp.setAttribute("aria-label","Gemini API key");inp.setAttribute("autocomplete","off");inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.dir="ltr";b.appendChild(inp);
- var msg=el("div","kerr");msg.style.cssText="display:none;font-size:13px;margin-top:6px;text-align:right";msg.dir="rtl";b.appendChild(msg);
- var btn=el("button","kbtn","حفظ المفتاح");
- btn.onclick=function(){
-  var v=inp.value.replace(/[^A-Za-z0-9_-]/g,"");
-  if(!v){inp.style.borderColor="#ff8a9b";msg.style.display="block";msg.style.color="#ff8a9b";msg.textContent="الصق المفتاح الأول";return}
-  inp.style.borderColor="";msg.style.display="block";msg.style.color="#a8a29e";msg.textContent="بيتأكد من المفتاح…";btn.disabled=true;
-  fetch(GAPI+"models?pageSize=1&key="+encodeURIComponent(v)).then(function(r){
-   if(r.ok){msg.style.display="none";setGk(v);again();return}
-   btn.disabled=false;inp.style.borderColor="#ff8a9b";msg.style.color="#ff8a9b";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"},
-  function(){btn.disabled=false;inp.style.borderColor="#ff8a9b";msg.style.color="#ff8a9b";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"})};
- b.appendChild(btn);
- body.appendChild(b)}
 /* detail */
 var ptype=+(localStorage.getItem("clarkpos.pt")||1);
 function zoom(src,cap,key){history.pushState({z:1},"");var z=el("div","zoom");var cl=el("button","zx","Close \u2715");cl.onclick=function(){z.remove();ign=1;history.back()};z.appendChild(cl);var w=el("div","zw");var i=el("img");i.src=src;w.appendChild(i);z.appendChild(w);z.appendChild(el("div","",esc(cap)));
@@ -223,9 +197,6 @@ function zoom(src,cap,key){history.pushState({z:1},"");var z=el("div","zoom");va
 function detail(id){
  var p=BY[id];setT(p.n);app.innerHTML="";if(p.b)app.appendChild(el("div","","<span class=\"bt\" style=\"margin:0 0 8px\">Bontrager</span>"));if(LEC[id])app.appendChild(el("div","","<span class=\"bt lec\" style=\"margin:0 0 8px\">lec</span>"));
  var SRC="Clark's Positioning in Radiography, 13th ed. (private study copy)";
- var LANG=localStorage.getItem("clarkpos.lang")||"en";
- var seg2=el("div","seg"),bEn=el("button",LANG==="en"?"on":"","EN"),bAr=el("button",LANG==="ar"?"on":"",'ع');
- seg2.appendChild(bEn);seg2.appendChild(bAr);app.appendChild(seg2);
  var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
  var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
  function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":SRC)+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
@@ -244,32 +215,6 @@ function detail(id){
  var ol=el("ol");p.pos.forEach(function(x){ol.appendChild(el("li","",esc(x)))});var posS=blk("c-gold","Patient position",ol);
  var brS=p.br?blk("c-gray","Breathing",'<p>'+esc(p.br)+'</p>'):null;
  var ul=el("ul");p.qa.forEach(function(x){ul.appendChild(el("li","",esc(x)))});var qaS=blk("c-gray","Image quality",ul);
- /* EN/ع translation toggle */
- var tref={cp:cpS.children[1],pos:posS.children[1],br:brS?brS.children[1]:null,qa:qaS.children[1]};
- var torig={};for(var tk in tref){if(tref[tk])torig[tk]=tref[tk].innerHTML}
- function syncSeg(){bEn.className=LANG==="en"?"on":"";bAr.className=LANG==="ar"?"on":""}
- function applyTr(tr){
-  if(!tr){for(var k in tref){if(tref[k]){tref[k].removeAttribute("dir");tref[k].innerHTML=torig[k]}}return}
-  tref.cp.setAttribute("dir","rtl");tref.cp.innerHTML='<p class="big">'+esc(tr.cp||"")+'</p>'+(tr.cr?'<p class="muted s">'+esc(tr.cr)+'</p>':"");
-  tref.pos.setAttribute("dir","rtl");tref.pos.innerHTML=(tr.pos||[]).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")||torig.pos;
-  if(tref.br){tref.br.setAttribute("dir","rtl");tref.br.innerHTML='<p>'+esc(tr.br||"")+'</p>'}
-  tref.qa.setAttribute("dir","rtl");tref.qa.innerHTML=(tr.qa||[]).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")||torig.qa}
- function toAr(){
-  if(!gk()){LANG="en";syncSeg();var kb=el("section","blk c-teal");kb.appendChild(el("h3","","🌐 الترجمة بالعربي"));var kd=el("div");kb.appendChild(kd);seg2.parentNode.insertBefore(kb,seg2.nextSibling);aiKeyBox(kd,function(){kb.remove();toAr()});kb.scrollIntoView({behavior:"smooth",block:"center"});return}
-  LANG="ar";localStorage.setItem("clarkpos.lang","ar");syncSeg();
-  idbGet("tr:"+id).then(function(tr){
-   if(tr){applyTr(tr);return}
-   bAr.textContent="…";
-   var inp={cp:p.cp||p.cr||"",cr:(p.cp&&p.cp!==p.cr?p.cr:""),pos:p.pos||[],br:p.br||"",qa:p.qa||[]};
-   gText("Translate this radiographic-positioning information into simple Egyptian Arabic (عامية مصرية واضحة). Keep numbers, units, vertebra levels (T7, C4), and technical terms like image receptor / central ray / collimation in English between parentheses where helpful. Reply with STRICT JSON only, no markdown, same shape: {\"cp\":\"..\",\"cr\":\"..\",\"pos\":[\"..\"],\"br\":\"..\",\"qa\":[\"..\"]}. Keep arrays the same length.\n\nJSON to translate:\n"+JSON.stringify(inp)).then(function(out){
-    bAr.textContent="ع";
-    var m=out.replace(/```json|```/g,"").match(/\{[\s\S]*\}/);if(!m)throw new Error("parse");
-    var tr=JSON.parse(m[0]);if(!tr||!tr.cp||!tr.pos)throw new Error("parse");
-    idbSet("tr:"+id,tr);applyTr(tr);
-   },function(e){bAr.textContent="ع";LANG="en";localStorage.setItem("clarkpos.lang","en");syncSeg();applyTr(null)})})}
- bEn.onclick=function(){LANG="en";localStorage.setItem("clarkpos.lang","en");syncSeg();applyTr(null)};
- bAr.onclick=function(){toAr()};
- if(LANG==="ar")toAr();
  var anc=el("div");app.appendChild(anc);
  function sec(c,h,b){var s=el("section","blk "+c);s.appendChild(el("h3","",h));s.appendChild(b);anc.appendChild(s)}
  function fillI(){var I=window.CLIND;if(!I||p.b)return;var t=I.t[p.g],r=I.r[id];anc.innerHTML="";
