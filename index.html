@@ -211,8 +211,8 @@ function aiKeyBox(body,again){
   if(!v){inp.style.borderColor="#ff8a9b";msg.style.display="block";msg.style.color="#ff8a9b";msg.textContent="الصق المفتاح الأول";return}
   inp.style.borderColor="";msg.style.display="block";msg.style.color="#a8a29e";msg.textContent="بيتأكد من المفتاح…";btn.disabled=true;
   fetch(GAPI+"models?pageSize=1&key="+encodeURIComponent(v)).then(function(r){
-   if(!r.ok)throw new Error("bad");
-   msg.style.display="none";setGk(v);again()},
+   if(r.ok){msg.style.display="none";setGk(v);again();return}
+   btn.disabled=false;inp.style.borderColor="#ff8a9b";msg.style.color="#ff8a9b";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"},
   function(){btn.disabled=false;inp.style.borderColor="#ff8a9b";msg.style.color="#ff8a9b";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"})};
  b.appendChild(btn);
  body.appendChild(b)}
