@@ -199,7 +199,7 @@ function gText(prompt){return gPost("gemini-2.5-flash",{contents:[{parts:[{text:
 function gImg(prompt){
  var body={contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["TEXT","IMAGE"]}};
  function pick(j){var ps=(((j.candidates||[])[0]||{}).content||{}).parts||[];for(var i=0;i<ps.length;i++){if(ps[i].inlineData&&ps[i].inlineData.data)return "data:"+(ps[i].inlineData.mimeType||"image/png")+";base64,"+ps[i].inlineData.data}throw new Error("no image")}
- return gPost("gemini-2.5-flash-image-preview",body).then(pick,function(){return gPost("gemini-2.0-flash-preview-image-generation",body).then(pick)})}
+ return gPost("gemini-2.5-flash-image",body).then(pick,function(e1){return gPost("gemini-3.1-flash-lite-image",body).then(pick,function(){throw e1})})}
 function aiKeyBox(body,again){
  body.innerHTML="";
  var b=el("div","kbox","عشان صورة الوضعية والترجمة بالعربي يشتغلوا، حط مفتاح جيميناي بتاعك (بيتخزن على جهازك بس):");
