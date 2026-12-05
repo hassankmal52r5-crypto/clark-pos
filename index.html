@@ -188,7 +188,7 @@ function list(reg){
  if(!window.CLPH)load("ph.js",function(){draw()})}
 /* AI (Gemini): position illustration + Arabic translation */
 var GAPI="https://generativelanguage.googleapis.com/v1beta/";
-function gk(){try{return localStorage.getItem("sheetat_gk")||localStorage.getItem("clarkpos.gk")||localStorage.getItem("my3go.gk")||""}catch(e){return""}}
+function gk(){try{return localStorage.getItem("clarkpos.gk")||localStorage.getItem("sheetat_gk")||localStorage.getItem("my3go.gk")||""}catch(e){return""}}
 function setGk(k){try{localStorage.setItem("clarkpos.gk",k)}catch(e){}}
 var _idb=null,_mem={};
 function idb(){return new Promise(function(res,rej){if(_idb){res(_idb);return}try{var q=indexedDB.open("clarkpos-ai",1);q.onupgradeneeded=function(){q.result.createObjectStore("kv")};q.onsuccess=function(){_idb=q.result;res(_idb)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
