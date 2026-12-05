@@ -196,13 +196,9 @@ function idbGet(k){return idb().then(function(d){return new Promise(function(res
 function idbSet(k,v){_mem[k]=v;return idb().then(function(d){return new Promise(function(res){var t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=res;t.onabort=res})}).catch(function(){})}
 function gPost(model,body){return fetch(GAPI+"models/"+model+":generateContent?key="+encodeURIComponent(gk()),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok){var m=(j&&j.error&&j.error.message)||("HTTP "+r.status);throw new Error(m)}return j})})}
 function gText(prompt){return gPost("gemini-2.5-flash",{contents:[{parts:[{text:prompt}]}]}).then(function(j){var ps=((j.candidates||[])[0]||{}).content;return ((ps&&ps.parts)||[]).map(function(p){return p.text||""}).join("")})}
-function gImg(prompt){
- var body={contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["TEXT","IMAGE"]}};
- function pick(j){var ps=(((j.candidates||[])[0]||{}).content||{}).parts||[];for(var i=0;i<ps.length;i++){if(ps[i].inlineData&&ps[i].inlineData.data)return "data:"+(ps[i].inlineData.mimeType||"image/png")+";base64,"+ps[i].inlineData.data}throw new Error("no image")}
- return gPost("gemini-2.5-flash-image",body).then(pick,function(e1){return gPost("gemini-3.1-flash-lite-image",body).then(pick,function(){throw e1})})}
 function aiKeyBox(body,again){
  body.innerHTML="";
- var b=el("div","kbox","عشان صورة الوضعية والترجمة بالعربي يشتغلوا، حط مفتاح جيميناي بتاعك (بيتخزن على جهازك بس):");
+ var b=el("div","kbox","عشان الترجمة بالعربي تشتغل، حط مفتاح جيميناي بتاعك (بيتخزن على جهازك بس):");
  var inp=el("input");inp.type="password";inp.placeholder="AIza...";inp.setAttribute("aria-label","Gemini API key");inp.setAttribute("autocomplete","off");inp.setAttribute("autocapitalize","off");inp.setAttribute("spellcheck","false");inp.dir="ltr";b.appendChild(inp);
  var msg=el("div","kerr");msg.style.cssText="display:none;font-size:13px;margin-top:6px;text-align:right";msg.dir="rtl";b.appendChild(msg);
  var btn=el("button","kbtn","حفظ المفتاح");
@@ -216,25 +212,6 @@ function aiKeyBox(body,again){
   function(){btn.disabled=false;inp.style.borderColor="#ff8a9b";msg.style.color="#ff8a9b";msg.textContent="المفتاح مش مقبول — اتأكد إنك نسخته كامل، أو إن النت شغال، وجرب تاني"})};
  b.appendChild(btn);
  body.appendChild(b)}
-function aiCard(p,id){
- var ai=el("section","blk c-teal");ai.appendChild(el("h3","","🖼️ صورة الوضعية"));
- var body=el("div");ai.appendChild(body);
- function render(){
-  if(!gk()){aiKeyBox(body,render);return}
-  body.innerHTML='<div class="aiload">جيميناي بيرسم صورة الوضعية… ⏳</div>';
-  idbGet("img:"+id).then(function(src){
-   if(src){show(src);return}
-   var prompt="Clean educational medical diagram, flat vector illustration, dark navy background, side-view schematic: a patient positioned for the '"+p.n+"' radiographic projection ("+p.g+"). Show the X-ray tube on one side, the image receptor (detector) behind the patient, and the central ray as a bold labeled arrow from tube to patient. Label with short English captions: 'X-ray tube', 'Central ray', 'Detector', 'SID "+p.sid+"'. Key positioning: "+p.pos.slice(0,6).join("; ")+". Minimal, clear, textbook style.";
-   gImg(prompt).then(function(src2){idbSet("img:"+id,src2);show(src2)},function(e){body.innerHTML='<div class="aierr">الرسم فشل: '+esc(String(e.message||e)).slice(0,120)+'</div>';var r=el("button","airetry","🔄 جرب تاني");r.onclick=render;body.appendChild(r)})});
-  function show(src){
-   body.innerHTML="";
-   var t=el("div","tile");t.style.cursor="zoom-in";
-   var im=el("img");im.alt="Generated position illustration";im.src=src;t.appendChild(im);t.appendChild(el("span","i","i"));
-   t.onclick=function(){zoom(src,"صورة الوضعية — رسم توضيحي متولد بالذكاء الاصطناعي لشرح وضعية المريض والأنبوبة والشعاع المركزي.")};
-   body.appendChild(t);
-   body.appendChild(el("p","aicap","رسم توضيحي متولد بجيميناي لشرح الوضعية — اتولد مرة واحدة واتخزن على جهازك. اضغط للتكبير."))}}
- render();
- return ai}
 /* detail */
 var ptype=+(localStorage.getItem("clarkpos.pt")||1);
 function zoom(src,cap,key){history.pushState({z:1},"");var z=el("div","zoom");var cl=el("button","zx","Close \u2715");cl.onclick=function(){z.remove();ign=1;history.back()};z.appendChild(cl);var w=el("div","zw");var i=el("img");i.src=src;w.appendChild(i);z.appendChild(w);z.appendChild(el("div","",esc(cap)));
@@ -251,7 +228,6 @@ function detail(id){
  seg2.appendChild(bEn);seg2.appendChild(bAr);app.appendChild(seg2);
  var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
  var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
- var aiC=aiCard(p,id);app.appendChild(aiC);
  function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":SRC)+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
  function fillB(){var m=window.CLRD;if(!m)return false;if(m[id]){var d=m[id];r.innerHTML='<img alt="Resulting image"><span class="i">i</span>';r.firstChild.src=d[0];r.onclick=function(){zoom(d[0],"Resulting image. From "+(p.b?"Bontrager's Textbook of Radiographic Positioning (private study copy)":SRC)+(d[1]?", p."+d[1]:"")+".")}}else{r.innerHTML='<div class="none">No radiograph for this position</div>';r.style.cursor="default"}return true}
  if(!fillA())load("ph.js",fillA);
@@ -279,7 +255,7 @@ function detail(id){
   if(tref.br){tref.br.setAttribute("dir","rtl");tref.br.innerHTML='<p>'+esc(tr.br||"")+'</p>'}
   tref.qa.setAttribute("dir","rtl");tref.qa.innerHTML=(tr.qa||[]).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")||torig.qa}
  function toAr(){
-  if(!gk()){LANG="en";syncSeg();aiC.scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(!gk()){LANG="en";syncSeg();var kb=el("section","blk c-teal");kb.appendChild(el("h3","","🌐 الترجمة بالعربي"));var kd=el("div");kb.appendChild(kd);seg2.parentNode.insertBefore(kb,seg2.nextSibling);aiKeyBox(kd,function(){kb.remove();toAr()});kb.scrollIntoView({behavior:"smooth",block:"center"});return}
   LANG="ar";localStorage.setItem("clarkpos.lang","ar");syncSeg();
   idbGet("tr:"+id).then(function(tr){
    if(tr){applyTr(tr);return}
