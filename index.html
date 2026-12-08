@@ -72,7 +72,7 @@ h2.gh{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#f2c744;m
 .tile.rad{background:#000}
 .tile img{width:100%;height:100%;object-fit:contain}
 .tile .i{position:absolute;top:6px;right:6px;width:24px;height:24px;border:2px solid #44d4a0;border-radius:50%;color:#44d4a0;font:700 14px/20px system-ui;text-align:center;background:rgba(0,0,0,.4)}
-.tile.gen{background:#fff}.tile .none{color:#778;font-size:13px;text-align:center;padding:10px}
+.tile.gen{background:#fff;aspect-ratio:4/3}.imgs.g1{grid-template-columns:1fr}.g1 .cap{grid-template-columns:1fr}.tile .none{color:#778;font-size:13px;text-align:center;padding:10px}
 .cap{font-size:12px;color:#9aa0aa;text-align:center;margin:0 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 section.blk{margin:22px 0 0}
 section.blk h3{margin:0 0 8px;text-align:center;font-size:19px;font-weight:600;padding-bottom:7px;border-bottom:3px solid var(--c)}
@@ -200,8 +200,7 @@ function detail(id){
  var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
  var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
  var gslot=el("div");app.appendChild(gslot);
- function fillG(){var G=window.CLGEN;if(!G||!G[id])return;gslot.innerHTML="";var gg=el("div","imgs"),ga=el("div","tile gen"),gb=el("div","tile gen");gg.appendChild(ga);gg.appendChild(gb);gslot.appendChild(gg);
-  gslot.appendChild(el("div","cap","<span>Illustration: position and beam</span><span>What you will see</span>"));
+ function fillG(){var G=window.CLGEN;if(!G||!G[id])return;gslot.innerHTML="";var gg=el("div","imgs g1"),ga=el("div","tile gen"),gb=el("div","tile gen");gg.appendChild(el("div","cap","<span>Illustration: position and beam</span>"));gg.appendChild(ga);gg.appendChild(el("div","cap","<span>What you will see</span>"));gg.appendChild(gb);gslot.appendChild(gg);
   [[ga,0,"Illustration of the position, beam and receptor"],[gb,1,"Schematic of what the image should show"]].forEach(function(x){var u=G[id][x[1]];x[0].innerHTML='<img alt="'+x[2]+'"><span class="i">i</span>';x[0].firstChild.src=u;x[0].onclick=function(){zoom(u,x[2]+". AI-generated study schematic, not a real radiograph.")}});
   gslot.appendChild(el("p","muted s","Generated study illustrations, simplified. The real positioning photo and radiograph above are from Clark."))}
  (GENF[p.g]||[]).forEach(function(f){load(f,fillG)});
