@@ -93,7 +93,7 @@ section.blk ol,section.blk ul{margin:0;padding-left:22px}
 <body>
 <div id="bar"><button id="back" aria-label="Back">&#8249;</button><h1 id="title">Clark Pos</h1></div>
 <div id="app"></div>
-<script src="data.js"></script><script src="fig.js"></script>
+<script src="data.js"></script><script src="fig.js"></script><script src="learn.js"></script>
 <script>
 (function(){
 var LEC={};["hand-pa", "hand-obl", "hand-lateral", "hand-dorsi-palmar-both-hands", "hand-antero-posterior-oblique-bot", "fingers-pa", "fingers-lat", "thumb-ap", "thumb-lat", "wrist-sc-postero-anterior-ulnar-devia", "wrist-sc-anterior-oblique-ulnar-devia", "wrist-sc-posterior-oblique", "wrist-sc-lateral", "wrist-ct-axial-method-1", "wrist-ct-axial-method-2", "wrist-pa", "wrist-lat", "wrist-obl", "forearm-ap", "forearm-lat", "elbow-ap", "elbow-lat", "elbow-obl-lat", "chest-pa", "chest-ap-supine", "chest-lat", "chest-apices", "apical-lordotic", "chest-h-postero-anterior", "chest-h-left-lateral", "chest-h-right-anterior-oblique", "skull-lat", "skull-lateral-supine-with-horizont", "skull-caldwell", "towne", "skull-submento-vertical", "skull-submento-vertical2", "waters", "skull-sin-lateral", "skull-sin-occipito-frontal-15-caudal", "skull-sin-occipito-mental", "c-open", "c-ap", "c-lat", "c-lateral-supine", "c-lateral-flexion-and-extensio", "c-right-and-left-posterior-obl", "c-right-and-left-posterior-obl2", "c-ct-lateral-swimmers", "t-ap", "t-lat", "l-ap", "l-lat", "l-right-or-left-posterior-obli", "l-ls-lateral", "l-ls-antero-posterior", "pelvis-sac-antero-posterior-postero-ant", "pelvis-sac-lateral", "pelvis-cx-antero-posterior", "pelvis-cx-lateral", "foot-dp", "foot-dorsi-plantar-oblique", "foot-lat", "foot-lateral-erect", "foot-dorsi-plantar-erect", "foot-toe-dorsi-plantar", "foot-toe-lateral", "foot-calc-lateral", "foot-calc-axial", "ankle-ap", "ankle-lat", "ankle-antero-posterior", "ankle-antero-posterior2", "ankle-lateral", "knee-ptf-lateral-oblique", "knee-ptf-antero-posterior-oblique", "knee-ap", "knee-lat"].forEach(function(i){LEC[i]=1});var D=window.CLD,BY={};D.forEach(function(p){BY[p.id]=p});
@@ -225,11 +225,12 @@ function detail(id){
    }var F=window.CLFG;if(F){var PG=[p.pg];(r||[]).forEach(function(n){if(PG.indexOf(n.p)<0)PG.push(n.p)});var gr=el("div"),has=0,tot=0;gr.style.cssText="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px";PG.forEach(function(q){tot+=(F[q]||[]).length});PG.forEach(function(q){(F[q]||[]).forEach(function(f){has++;var w=el("div");w.style.cssText="flex:0 0 "+(tot>1?"78%":"100%")+";scroll-snap-align:start";var t=el("div","tile");t.innerHTML='<img alt="Pathology radiograph"><span class="i">i</span>';t.firstChild.src=f[0];t.onclick=function(){var m=/Figs?\.?\s*([\d.]+[a-z]?)/.exec(f[1]);zoom(f[0],f[1]+" From "+SRC+", p."+f[2]+".",m&&m[1])};w.appendChild(t);w.appendChild(el("p","muted s",esc(f[1])+" (Clark p."+f[2]+")"));gr.appendChild(w)})});if(has){var pb=el("div");pb.appendChild(gr);pb.appendChild(el("p","muted s",(has>1?has+" images, swipe sideways. ":"")+"Tap an image to enlarge."));sec("c-red","Pathology images",pb)}}}
  if(!p.b){load("ind.js",fillI);load("fg.js",fillI)}
  app.appendChild(el("p","muted s",p.b?"Added from Bontrager's Textbook of Radiographic Positioning (private study copy).":"Clark's Positioning in Radiography, 13th ed.: book p."+p.pg+" (private study copy)."));
+ if(window.CLP)window.CLP.attach(app,p);
 }
 var loaded={};function load(src,cb,fail){var L=loaded[src];if(L===true){cb();return}if(L){L.push(cb);return}loaded[src]=[cb];var s=el("script");s.src=src;s.onload=function(){var q=loaded[src];loaded[src]=true;q.forEach(function(f){f()})};s.onerror=function(){delete loaded[src];s.remove();fail&&fail()};document.head.appendChild(s)}
 go(home);
 setTimeout(function(){load("ph.js",function(){});setTimeout(function(){load("rad.js",function(){})},1500)},1200);
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
-window.__cp={go:go,detail:detail,list:list,D:D};
+window.__cp={go:go,detail:detail,list:list,D:D,load:load};
 })();
 </script></body></html>
