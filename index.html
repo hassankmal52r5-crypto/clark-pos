@@ -200,7 +200,7 @@ function detail(id){
  var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
  var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
  
- function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":SRC)+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
+ function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":(p.psrc?p.psrc+" (private study copy)":SRC))+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
  function fillB(){var m=window.CLRD;if(!m)return false;if(m[id]){var d=m[id];r.innerHTML='<img alt="Resulting image"><span class="i">i</span>';r.firstChild.src=d[0];r.onclick=function(){zoom(d[0],"Resulting image. From "+(p.b?"Bontrager's Textbook of Radiographic Positioning (private study copy)":SRC)+(d[1]?", p."+d[1]:"")+".")}}else{r.innerHTML='<div class="none">No radiograph for this position</div>';r.style.cursor="default"}return true}
  if(!fillA())load("ph.js",fillA);
  if(!fillB()){r.innerHTML='<div class="none">Loading</div>';load("rad.js",fillB)}
