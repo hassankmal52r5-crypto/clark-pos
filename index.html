@@ -42,6 +42,11 @@ h2.gh{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#f2c744;m
 .tile .i{position:absolute;top:6px;right:6px;width:24px;height:24px;border:2px solid #44d4a0;border-radius:50%;color:#44d4a0;font:700 14px/20px system-ui;text-align:center;background:rgba(0,0,0,.4)}
 .tile .none{color:#778;font-size:13px;text-align:center;padding:10px}
 .cap{font-size:12px;color:#9aa0aa;text-align:center;margin:0 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cap.one{grid-template-columns:1fr}
+.ph2{display:flex;flex-direction:column;gap:10px;width:100%}
+.ph2 figure{margin:0}
+.ph2 img{width:100%;display:block;border-radius:8px;cursor:zoom-in}
+.ph2 figcaption{font-size:12px;color:#9aa0aa;text-align:center;padding-top:4px}
 section.blk{margin:22px 0 0}
 section.blk h3{margin:0 0 8px;text-align:center;font-size:19px;font-weight:600;padding-bottom:7px;border-bottom:3px solid var(--c)}
 section.blk p,section.blk li{font-size:16px}
@@ -165,10 +170,13 @@ function zoom(src,cap,key){history.pushState({z:1},"");var z=el("div","zoom");va
 function detail(id){
  var p=BY[id];setT(p.n);app.innerHTML="";if(p.b)app.appendChild(el("div","","<span class=\"bt\" style=\"margin:0 0 8px\">Bontrager</span>"));if(LEC[id])app.appendChild(el("div","","<span class=\"bt lec\" style=\"margin:0 0 8px\">lec</span>"));
  var SRC="Clark's Positioning in Radiography, 13th ed. (private study copy)";
- var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");g.appendChild(a);g.appendChild(r);app.appendChild(g);
- var cp=el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
+ var multi=window.CLPH2&&window.CLPH2[id];
+ var g=el("div","imgs"),a=el("div","tile"),r=el("div","tile rad");if(multi)g.style.gridTemplateColumns="1fr";g.appendChild(a);g.appendChild(r);app.appendChild(g);
+ var cp=multi?el("div","cap one","<span>Resulting image</span>"):el("div","cap","<span>Patient position</span><span>Resulting image</span>");app.appendChild(cp);
  
- function fillA(){var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":(p.psrc?p.psrc+" (private study copy)":SRC))+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
+ function fillA(){var M=window.CLPH2&&window.CLPH2[id];
+  if(M&&M.length){a.innerHTML="";a.style.cssText="aspect-ratio:auto;background:transparent;overflow:visible;display:block;cursor:default";var wrap=el("div","ph2");M.forEach(function(it){var fig=el("figure","ph2f"),im=el("img");im.alt=it[1];im.src=it[0];im.onclick=function(){zoom(it[0],it[1]+". Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":(p.psrc?p.psrc+" (private study copy)":SRC))+".")};fig.appendChild(im);fig.appendChild(el("figcaption","",esc(it[1])));wrap.appendChild(fig)});a.appendChild(wrap);return true}
+  var m=window.CLPH;if(m&&m[id]){a.innerHTML='<img alt="Patient position"><span class="i">i</span>';a.firstChild.src=m[id];a.onclick=function(){zoom(m[id],"Patient position. From "+(p.b?(p.ps||"Bontrager")+" (private study copy)":(p.psrc?p.psrc+" (private study copy)":SRC))+".")};return true}a.innerHTML='<div class="none">Loading</div>';return false}
  function fillB(){var m=window.CLRD;if(!m)return false;if(m[id]){var d=m[id];r.innerHTML='<img alt="Resulting image"><span class="i">i</span>';r.firstChild.src=d[0];r.onclick=function(){zoom(d[0],"Resulting image. From "+(p.b?"Bontrager's Textbook of Radiographic Positioning (private study copy)":SRC)+(d[1]?", p."+d[1]:"")+".")}}else{r.innerHTML='<div class="none">No radiograph for this position</div>';r.style.cursor="default"}return true}
  if(!fillA())load("ph.js",fillA);
  if(!fillB()){r.innerHTML='<div class="none">Loading</div>';load("rad.js",fillB)}
